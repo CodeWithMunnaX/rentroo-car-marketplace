@@ -105,7 +105,7 @@ const BlogDetails = () => {
         <div className='mt-10 rounded-3xl bg-gradient-to-r from-solidDark to-solid p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-5'>
           <div>
             <h3 className='!text-white'>Ready for your next drive?</h3>
-            <p className='!text-white/80 mt-1'>Browse verified cars across 25 cities and book in minutes.</p>
+            <p className='!text-white/80 mt-1'>Check dates, see the full price, and book in a few taps.</p>
           </div>
           <Link to='/listing' className='btn-white shrink-0'>Explore cars</Link>
         </div>

@@ -5,7 +5,7 @@ import { blogs, assets } from "./data";
 const details = [
   {
     slug: "top-indian-cities-to-rent-a-car",
-    author: { name: "Ananya Iyer", role: "Travel Editor", image: assets.user2 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-01-12",
     readTime: 6,
     tags: ["Travel", "Cities", "Road trips"],
@@ -27,7 +27,7 @@ const details = [
   },
   {
     slug: "how-to-choose-the-right-rental-car",
-    author: { name: "Rahul Mehta", role: "Rental Expert", image: assets.user1 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-02-03",
     readTime: 5,
     tags: ["Guide", "Budget", "Booking"],
@@ -46,7 +46,7 @@ const details = [
   },
   {
     slug: "suv-vs-hatchback-which-to-rent",
-    author: { name: "Vikram Singh", role: "Auto Journalist", image: assets.user3 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-02-21",
     readTime: 4,
     tags: ["Comparison", "SUV", "Hatchback"],
@@ -63,7 +63,7 @@ const details = [
   },
   {
     slug: "first-time-car-rental-tips",
-    author: { name: "Ananya Iyer", role: "Travel Editor", image: assets.user2 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-03-08",
     readTime: 6,
     tags: ["Beginner", "Tips", "Insurance"],
@@ -82,7 +82,7 @@ const details = [
   },
   {
     slug: "save-money-on-long-term-rentals",
-    author: { name: "Rahul Mehta", role: "Rental Expert", image: assets.user1 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-03-26",
     readTime: 5,
     tags: ["Money", "Long term", "Savings"],
@@ -99,7 +99,7 @@ const details = [
   },
   {
     slug: "what-to-check-before-you-drive-off",
-    author: { name: "Vikram Singh", role: "Auto Journalist", image: assets.user3 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-04-10",
     readTime: 3,
     tags: ["Safety", "Checklist", "Inspection"],
@@ -116,7 +116,7 @@ const details = [
   },
   {
     slug: "how-to-book-a-rental-car-for-road-trips",
-    author: { name: "Ananya Iyer", role: "Travel Editor", image: assets.user2 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-05-02",
     readTime: 5,
     tags: ["Road trip", "Planning", "Booking"],
@@ -137,7 +137,7 @@ const details = [
   },
   {
     slug: "car-rental-industry-trends-2025",
-    author: { name: "Rahul Mehta", role: "Rental Expert", image: assets.user1 },
+    author: { name: "Rentroo team", role: "Guides", image: assets.favicon },
     date: "2025-05-28",
     readTime: 7,
     tags: ["Industry", "EV", "Trends"],
@@ -150,8 +150,8 @@ const details = [
       { h: "Subscription models" },
       { p: "Monthly car subscriptions — insurance, maintenance and registration included — are becoming an alternative to buying a car, especially for people who relocate often." },
       { h: "Digital everything" },
-      { list: ["Instant online booking and payment", "Contactless pickup and digital handover sheets", "Verified inspections with photos", "Transparent pricing with no hidden fees"] },
-      { tip: "Rentroo is built for this shift — verified agencies, transparent prices and online payments in one place." },
+      { list: ["Instant online booking and payment", "Contactless pickup and digital handover sheets", "Photo checklists at pick-up and return", "Full price shown before booking"] },
+      { tip: "On Rentroo you can check dates, see the full price and pay online or at pick-up, all in one place." },
     ],
   },
 ];

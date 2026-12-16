@@ -6,12 +6,22 @@ import { useAuth, useUser } from "@clerk/clerk-react";
 
 axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL;
 
+// The API answers errors with { success: false, message } and a real status code.
+// Show that message instead of axios' generic "Request failed with status code 400".
+axios.interceptors.response.use(undefined, (error) => {
+  const message = error.response?.data?.message;
+  if (message) error.message = message;
+  else if (!error.response) error.message = "Can't reach the server. Check your internet and try again.";
+  return Promise.reject(error);
+});
+
 const AppContext = createContext();
 
 export const AppContextProvider = ({ children }) => {
-  const currency = import.meta.env.VITE_CURRENCY;
+  const currency = import.meta.env.VITE_CURRENCY || "₹";
   const navigate = useNavigate();
   const [cars, setCars] = useState([]);
+  const [carsLoading, setCarsLoading] = useState(true);
   const [searchedCities, setSearchedCities] = useState([]);
   const [showAgencyReg, setShowAgencyReg] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
@@ -29,14 +39,9 @@ export const AppContextProvider = ({ children }) => {
         setIsOwner(data.role === "agencyOwner")
         setSearchedCities(data.recentSearchedCities)
         setRoleChecked(true)
-      }else{
-        // Retry fetch user details after 6 seconds
-        setTimeout(() => {
-          getUser()
-        }, 6000);
       }
-      
     } catch (error) {
+      setRoleChecked(true)
       toast.error(error.message)
     }
   }
@@ -52,7 +57,8 @@ export const AppContextProvider = ({ children }) => {
       }
     } catch (error) {
       toast.error(error.message)
-      
+    } finally {
+      setCarsLoading(false)
     }
   }
 
@@ -79,6 +85,8 @@ export const AppContextProvider = ({ children }) => {
     navigate,
     cars,
     setCars,
+    carsLoading,
+    getCars,
     currency,
     searchedCities,
     setSearchedCities,
@@ -94,4 +102,5 @@ export const AppContextProvider = ({ children }) => {
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAppContext = () => useContext(AppContext);

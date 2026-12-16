@@ -297,8 +297,7 @@ const AddCar = () => {
               <label key={index} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ring-1 cursor-pointer transition ${inputs.features[feature] ? "bg-solid/10 ring-solid/40 text-solid" : "bg-primary ring-slate-900/10"}`}>
                 <input
                   className="accent-solid"
-                  onChange={(e)=> setInputs({...inputs, features: {...inputs.features, [feature]: !inputs.features[feature]}})}
-                  value={inputs.features}
+                  onChange={()=> setInputs({...inputs, features: {...inputs.features, [feature]: !inputs.features[feature]}})}
                   type="checkbox"
                   checked={inputs.features[feature]}
                 />

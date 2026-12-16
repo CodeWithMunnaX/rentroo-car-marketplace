@@ -1,71 +1,51 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
 import { assets } from '../assets/data'
-import { useNavigate } from 'react-router-dom'
 import { useAppContext } from '../context/AppContext'
 
+const fmt = (value) => Number(value || 0).toLocaleString('en-IN')
 
-const Item = ({car}) => {
-    const {currency} = useAppContext()
-    const navigate = useNavigate()
-    const formatPrice = (value) => Number(value || 0).toLocaleString('en-IN')
-
-    // soft tints to cycle through behind the car image
-    const colors = ["#eef4ff", "#fff4eb", "#ecfdf5", "#f5f7fb"];
-    // compute an index from car._id parseInt fallback to 0 for safety
-    const bgColor = colors[parseInt(car._id?.slice(-4) || "0", 16) % colors.length]
-
+const Item = ({ car }) => {
+  const { currency } = useAppContext()
 
   return (
-    <div onClick={()=>{navigate("/listing/" +car._id); scrollTo(0,0)}}
-     className='group block card p-4 cursor-pointer transition duration-300 hover:-translate-y-1 hover:shadow-lift'
+    <Link
+      to={`/listing/${car._id}`}
+      className='group flex flex-col h-full card overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lift'
     >
-      {/* Image */}
-      <div className='relative rounded-xl overflow-hidden flexCenter h-44' style={{backgroundColor: bgColor}}>
-        <span className='absolute top-3 left-3 text-[11px] font-bold uppercase tracking-wide bg-white/90 text-black px-2.5 py-1 rounded-full'>
+      <div className='relative aspect-[16/10] overflow-hidden bg-primaryOne'>
+        <img src={car.images[0]} alt={car.title} loading='lazy' className='h-full w-full object-cover transition duration-500 group-hover:scale-105' />
+        <span className='absolute top-3 left-3 text-[11px] font-bold uppercase tracking-wide bg-white/95 text-black px-2.5 py-1 rounded-full'>
           {car.bodyType}
         </span>
-        {car.isAvailable && (
-          <span className='absolute top-3 right-3 flex items-center gap-1 text-[11px] font-semibold text-green-700 bg-green-100 px-2 py-1 rounded-full'>
-            <span className='h-1.5 w-1.5 rounded-full bg-green-500' /> Available
-          </span>
+        {!car.price?.rent && (
+          <span className='absolute top-3 right-3 text-[11px] font-bold bg-black/80 text-white px-2.5 py-1 rounded-full'>For sale</span>
         )}
-        <img src={car.images[0]} alt={car.title} className='max-h-32 max-w-[88%] object-contain transition duration-500 group-hover:scale-105' />
       </div>
-      {/* Title & Price */}
-      <div className='pt-4'>
+      <div className='p-4 flex flex-col flex-1'>
         <h4 className='line-clamp-1'>{car.title}</h4>
-        <p className='flex items-center gap-1 text-xs mt-0.5 line-clamp-1'>
+        <p className='flex items-center gap-1 text-xs mt-0.5'>
           <img src={assets.pin} alt="" width={12} />
-          {car.city}, {car.country}
+          {car.city}{car.agency?.name ? ` · ${car.agency.name}` : ''}
         </p>
-      </div>
-      {/* Specs */}
-      <div className='grid grid-cols-4 gap-2 py-4'>
-        {[
-          [assets.transmission, car.specs.transmission],
-          [assets.seats, `${car.specs.seats} Seats`],
-          [assets.fuelType, car.specs.fuelType],
-          [assets.odometer, `${formatPrice(car.odometer)} km`],
-        ].map(([icon, label]) => (
-          <div key={label} className='flexCenter flex-col gap-1 rounded-lg bg-primary py-2 text-[11px] font-semibold text-textColor text-center'>
-            <img src={icon} alt="" width={17} />
-            <span className='line-clamp-1'>{label}</span>
-          </div>
-        ))}
-      </div>
-      <p className='line-clamp-2 text-[13px]'>{car.description}</p>
-      {/* Footer */}
-      <div className='flexBetween mt-4 pt-4 border-t border-slate-900/5'>
-        <div>
-          <p className='text-[11px] uppercase tracking-wide font-semibold'>Rent</p>
-          <h5 className='text-solid'>{currency}{formatPrice(car.price.rent)}<span className='text-xs text-gray-50 font-medium'>/day</span></h5>
+        <div className='flex flex-wrap gap-x-4 gap-y-1 py-3 text-xs font-semibold text-textColor'>
+          <span className='flex items-center gap-1.5'><img src={assets.transmission} alt="" width={14} />{car.specs.transmission}</span>
+          <span className='flex items-center gap-1.5'><img src={assets.seats} alt="" width={14} />{car.specs.seats} seats</span>
+          <span className='flex items-center gap-1.5'><img src={assets.fuelType} alt="" width={14} />{car.specs.fuelType}</span>
+          <span className='flex items-center gap-1.5'><img src={assets.odometer} alt="" width={14} />{fmt(car.odometer)} km</span>
         </div>
-        <div className='text-right'>
-          <p className='text-[11px] uppercase tracking-wide font-semibold'>Buy</p>
-          <h5>{currency}{formatPrice(car.price.sale)}</h5>
+        <div className='flexBetween mt-auto pt-3 border-t border-slate-900/5'>
+          {car.price?.rent ? (
+            <h5 className='text-solid'>{currency}{fmt(car.price.rent)}<span className='text-xs text-gray-50 font-medium'> / day</span></h5>
+          ) : (
+            <h5>{currency}{fmt(car.price?.sale)}</h5>
+          )}
+          {car.price?.rent && car.price?.sale ? (
+            <p className='text-xs'>Buy {currency}{fmt(car.price.sale)}</p>
+          ) : null}
         </div>
       </div>
-    </div>
+    </Link>
   )
 }
 

@@ -14,16 +14,19 @@ const Dashboard = () => {
   const getDashboardData = async () => {
     try {
       const {data} = await axios.get('/api/bookings/agency', {headers: {Authorization: `Bearer ${await getToken()}`}})
-      if(data.success){
-        setDashboardData(data.dashboardData)
-
-      }else{
-        toast.error(data.message)
-      }
-      
+      setDashboardData(data.dashboardData)
     } catch (error) {
       toast.error(error.message)
-      
+    }
+  };
+
+  const setStatus = async (bookingId, status) => {
+    try {
+      const {data} = await axios.post(`/api/bookings/${bookingId}/status`, {status}, {headers: {Authorization: `Bearer ${await getToken()}`}})
+      toast.success(data.message)
+      getDashboardData()
+    } catch (error) {
+      toast.error(error.message)
     }
   };
 
@@ -31,14 +34,13 @@ const Dashboard = () => {
     if (user) {
       getDashboardData();
     }
-  }, [user]);
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fmt = (n) => Number(n || 0).toLocaleString("en-IN");
-  const paidCount = dashboardData.bookings.filter((b) => b.isPaid).length;
   const stats = [
     { label: "Total Bookings", value: String(dashboardData?.totalBookings || 0).padStart(2, "0"), bg: "bg-primaryOne", accent: "text-solid" },
     { label: "Total Earnings", value: `${currency}${fmt(dashboardData?.totalRevenue)}`, bg: "bg-primaryTwo", accent: "text-accent" },
-    { label: "Paid Bookings", value: String(paidCount).padStart(2, "0"), bg: "bg-primaryThree", accent: "text-green-600" },
+    { label: "Waiting for you", value: String(dashboardData?.pendingBookings || 0).padStart(2, "0"), bg: "bg-primaryThree", accent: "text-green-600" },
   ];
 
   return (
@@ -83,22 +85,32 @@ const Dashboard = () => {
               <div className="hidden lg:block text-gray-50">{index + 1}</div>
               <div className="flexStart gap-x-3 max-w-64">
                 <div className="bg-primaryOne rounded-lg p-1">
-                  <img src={booking.car.images[0]} alt={booking.car.title} className="w-16 h-10 object-contain" />
+                  <img src={booking.car?.images?.[0]} alt="" className="w-16 h-10 object-cover rounded" />
                 </div>
-                <div className="line-clamp-2">{booking.car.title}</div>
+                <div>
+                  <div className="line-clamp-1">{booking.car?.title || "Removed car"}</div>
+                  <div className="text-xs font-medium text-gray-50 line-clamp-1">{booking.user?.username} · {booking.user?.email}</div>
+                </div>
               </div>
               <div className="text-gray-50">
                 {new Date(booking.pickUpDate).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} to{" "}
                 {new Date(booking.dropOffDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
               </div>
               <div>{currency}{fmt(booking.totalPrice)}</div>
-              <span
-                className={`${
-                  booking.isPaid ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
-                } w-fit px-3 py-1 rounded-full text-xs font-bold`}
-              >
-                {booking.isPaid ? "Paid" : "Unpaid"}
-              </span>
+              <div className="flex flex-col gap-1.5 items-start">
+                <span className={`${
+                  booking.status === "confirmed" ? "bg-green-100 text-green-700" : booking.status === "cancelled" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"
+                } w-fit px-3 py-1 rounded-full text-xs font-bold capitalize`}>
+                  {booking.status}{booking.isPaid ? " · paid" : ""}
+                </span>
+                {booking.status === "pending" && (
+                  <div className="flex gap-1.5">
+                    <button onClick={() => setStatus(booking._id, "confirmed")} className="text-xs font-bold text-green-700 hover:underline cursor-pointer">Confirm</button>
+                    <span className="text-gray-50">·</span>
+                    <button onClick={() => setStatus(booking._id, "cancelled")} className="text-xs font-bold text-red-600 hover:underline cursor-pointer">Decline</button>
+                  </div>
+                )}
+              </div>
             </div>
           ))}
         </div>

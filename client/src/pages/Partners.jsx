@@ -18,10 +18,10 @@ const Partners = () => {
   return (
     <>
       <PageHeader
-        eyebrow="Partners"
-        title="Grow your rental business with Rentroo"
-        text="Join 120+ agencies listing their cars on India's most transparent car rental marketplace."
-        crumbs={[{ label: "Partners" }]}
+        eyebrow="For agencies"
+        title="Get more bookings for your rental cars"
+        text="List your fleet for free, take bookings online and manage everything from one dashboard."
+        crumbs={[{ label: "For agencies" }]}
       >
         <button onClick={getStarted} className="btn-solid mt-6">
           {isOwner ? "Go to Dashboard" : "Register your agency"}
@@ -42,10 +42,10 @@ const Partners = () => {
 
       <section className="max-padd-container pb-20">
         <div className="grid md:grid-cols-2 gap-8 items-center">
-          <img src={assets.agencyReg} alt="Partner hub" className="rounded-3xl w-full aspect-[4/5] object-cover shadow-soft max-h-[520px]" />
+          <img src={assets.agencyDesk} alt="An agency desk with a laptop" className="rounded-3xl w-full aspect-[4/5] object-cover shadow-soft max-h-[520px]" />
           <div>
             <span className="eyebrow">How it works</span>
-            <h2 className="mt-2">Start earning in 4 simple steps</h2>
+            <h2 className="mt-2">Start in four steps</h2>
             <ol className="mt-8 flex flex-col gap-5">
               {partnerSteps.map((step, i) => (
                 <li key={step} className="flex gap-4 items-start">
@@ -54,7 +54,7 @@ const Partners = () => {
                 </li>
               ))}
             </ol>
-            <button onClick={getStarted} className="btn-solid mt-8">Get started — it's free</button>
+            <button onClick={getStarted} className="btn-solid mt-8">Get started for free</button>
           </div>
         </div>
       </section>

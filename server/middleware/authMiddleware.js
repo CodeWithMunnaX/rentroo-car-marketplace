@@ -1,5 +1,7 @@
 import { clerkClient } from "@clerk/express";
 import User from "../models/User.js";
+import Agency from "../models/Agency.js";
+import { HttpError } from "./errors.js";
 
 // Create the DB user from Clerk if the webhook hasn't synced it yet (e.g. local dev)
 const syncUserFromClerk = async (userId) => {
@@ -13,24 +15,30 @@ const syncUserFromClerk = async (userId) => {
     )
 }
 
-export const authUser = async (req, res, next)=>{
+// Signed-in users only. Puts the DB user on req.user.
+export const authUser = async (req, res, next) => {
+    const userId = req.auth?.()?.userId
+    if (!userId) {
+        return next(new HttpError(401, "Please sign in to continue"))
+    }
     try {
-        const {userId} = req.auth()
-        if(!userId){
-            return res.json({success:false, message: "Not Authorized"})
-        }
-        
-        let user = await User.findById(userId)
-        if(!user){
-            user = await syncUserFromClerk(userId)
-        }
-        
-        req.user = user
+        req.user = (await User.findById(userId)) || (await syncUserFromClerk(userId))
         next()
-
     } catch (error) {
-        console.log(error)
-        res.json({success:false, message: error.message})    
+        next(error)
+    }
+}
 
+// Signed-in agency owners only. Puts their agency on req.agency.
+export const agencyOwner = async (req, res, next) => {
+    try {
+        const agency = await Agency.findOne({ owner: req.user._id })
+        if (!agency) {
+            return next(new HttpError(403, "Register your agency first"))
+        }
+        req.agency = agency
+        next()
+    } catch (error) {
+        next(error)
     }
 }

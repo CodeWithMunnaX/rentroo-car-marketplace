@@ -12,7 +12,7 @@ const Title = ({
     {title1 && <span className="eyebrow mb-2">{title1}</span>}
     <div className="flex flex-col xl:flex-row xl:justify-between">
         <h1 className={`${title2Styles} capitalize`}>{title2}</h1>
-        <p className={`${paraStyles} max-w-lg xl:place-self-end xl:relative xl:bottom-3`}>{para ? para : "Find reliable car with transparent pricing, verified inspections, flexible pickup and delivery options, and 24/7 customer support for a smooth rental or buying experience."}</p>
+        <p className={`${paraStyles} max-w-lg xl:place-self-end xl:relative xl:bottom-3`}>{para ? para : "Self-drive cars from local agencies, with the full price shown before you book."}</p>
     </div>
   </div>;
 };

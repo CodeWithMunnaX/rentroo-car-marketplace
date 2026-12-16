@@ -1,29 +1,29 @@
-import React, {useEffect, useState} from 'react'
+import React, { useState } from 'react'
 
-
-const CarImages = ({car}) => {
-  const [image, setImage] = useState(null)
-
-  useEffect(()=>{
-    if(car){
-      setImage(car.images[0])
-    }
-  }, [car])
+const CarImages = ({ car }) => {
+  const [index, setIndex] = useState(0)
+  const image = car.images[index] || car.images[0]
 
   return (
-    <div className='flex flex-col gap-5'>
-      {/* MAIN IMAGE */}
-      <div className='bg-gradient-to-b from-primaryOne to-primary rounded-2xl overflow-hidden flexCenter w-full h-[244px] lg:h-[322px]'>
-        <img src={image} alt="" loading='eager' className='max-w-full max-h-full object-contain'/>
+    <div className='flex flex-col gap-3'>
+      <div className='rounded-2xl overflow-hidden bg-primaryOne aspect-[16/10]'>
+        <img src={image} alt={car.title} loading='eager' className='h-full w-full object-cover' />
       </div>
-      {/* THUMBNAILS GRID */}
-      <div className='grid grid-cols-2 gap-5'>
-        {car.images.map((item, index)=>(
-          <button key={index} onClick={()=> setImage(item)} type='button' className={`bg-primary rounded-2xl overflow-hidden flexCenter w-full h-[111px] lg:h-[122px] transition-transform duration-400 ${item === image ? "ring-2 ring-solid scale-[101%]" : "hover:scale-[101%]"}`}>
-            <img src={item} alt={`thumb-${index}`} className='max-w-full max-h-full object-contain' loading='lazy' />
-          </button>
-        ))}
-      </div>
+      {car.images.length > 1 && (
+        <div className='grid grid-cols-4 gap-3'>
+          {car.images.map((item, i) => (
+            <button
+              key={item + i}
+              onClick={() => setIndex(i)}
+              type='button'
+              aria-label={`Show photo ${i + 1}`}
+              className={`rounded-xl overflow-hidden aspect-[4/3] transition ${i === index ? 'ring-2 ring-solid ring-offset-2' : 'opacity-80 hover:opacity-100'}`}
+            >
+              <img src={item} alt="" className='h-full w-full object-cover' loading='lazy' />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

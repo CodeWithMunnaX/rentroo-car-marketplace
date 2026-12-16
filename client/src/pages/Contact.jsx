@@ -1,60 +1,97 @@
-import React from 'react'
-import { assets } from '../assets/data'
+import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { assets } from '../assets/data'
+import { useAppContext } from '../context/AppContext'
+
+const TOPICS = ["Booking help", "Listing my agency", "Report a problem", "Something else"]
+
+const Field = ({ id, label, children }) => (
+  <div className='flex flex-col gap-1.5'>
+    <label htmlFor={id} className='text-sm font-semibold text-black'>{label}</label>
+    {children}
+  </div>
+)
+
+const inputClass = 'h-11 px-4 rounded-xl border border-slate-200 bg-white outline-none focus:border-solid focus:ring-4 focus:ring-solid/10 transition text-sm'
 
 const Contact = () => {
-  const onSubmit = (e) => {
+  const { axios, user } = useAppContext()
+  const empty = () => ({
+    name: user?.fullName || '',
+    email: user?.primaryEmailAddress?.emailAddress || '',
+    topic: TOPICS[0],
+    message: '',
+    website: '',
+  })
+  const [form, setForm] = useState(empty)
+  const [sending, setSending] = useState(false)
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+
+  const onSubmit = async (e) => {
     e.preventDefault()
-    toast.success("Thanks! We'll get back to you within 24 hours.")
-    e.target.reset()
+    setSending(true)
+    try {
+      const { data } = await axios.post('/api/contact', form)
+      toast.success(data.message)
+      setForm(empty())
+    } catch (error) {
+      toast.error(error.message)
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
-    <div className="bg-gradient-to-b from-primaryOne to-white py-16 pt-28">
-     <div className="max-padd-container grid lg:grid-cols-2 gap-10 items-center">
-     <div className="relative hidden lg:block">
-      <img src={assets.contact} alt="contactImg" className="rounded-3xl w-full aspect-[4/3] object-cover shadow-soft" />
-      <div className="absolute -bottom-6 left-6 right-6 card p-4 grid grid-cols-2 gap-4">
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-full bg-primaryOne flexCenter"><img src={assets.phone} alt="" width={16} /></div>
-          <div><h5 className="text-sm">Call us</h5><p className="text-xs">+91 98765 43210</p></div>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-full bg-primaryTwo flexCenter"><img src={assets.pin} alt="" width={16} /></div>
-          <div><h5 className="text-sm">Visit a hub</h5><p className="text-xs">25 cities across India</p></div>
-        </div>
-      </div>
-     </div>
-     <form onSubmit={onSubmit} className='card p-8 md:p-10 flex flex-col items-center text-sm text-slate-800'>
-      <span className="eyebrow bg-primaryOne rounded-full px-3 py-1">Contact Us</span> 
-      <h1 className="text-4xl font-bold py-4 text-center">Let’s Get In Touch.</h1>
-      <p className="max-md:text-sm text-gray-500 pb-10 text-center">
-          Or just reach out manually to us at <a href="#" className="text-solid hover:underline"> contact@rentroo.com</a>
-      </p>
-      
-      <div className="max-w-96 w-full px-4">
-          <label htmlFor="name" className="font-medium">Full Name</label>
-          <div className="flex items-center mt-2 mb-4 h-10 pl-3 border border-slate-200 bg-white rounded-full focus-within:ring-2 focus-within:ring-solid/40 transition-all overflow-hidden">
-              <img src={assets.user} alt="" width={19} className='invert-50'/>
-              <input type="text" className="h-full px-2 w-full outline-none bg-transparent" placeholder="Enter your full name" required />
+    <div className="bg-gradient-to-b from-primaryOne to-white pt-28 pb-20">
+      <div className="max-padd-container grid lg:grid-cols-2 gap-12 items-start">
+        <div>
+          <span className="eyebrow">Contact</span>
+          <h1 className="mt-2">How can we help?</h1>
+          <p className="mt-3 text-base max-w-lg">
+            Questions about a specific car, pick-up or a paid booking are fastest with the agency itself.
+            Their phone and email are on every car page and in My Bookings.
+          </p>
+          <div className="mt-8 grid sm:grid-cols-2 gap-4">
+            <Link to="/help" className="card p-5 hover:shadow-lift transition">
+              <h5>Read the FAQ</h5>
+              <p className="text-sm mt-1">Booking, payments, cancelling and documents.</p>
+            </Link>
+            <Link to="/my-bookings" className="card p-5 hover:shadow-lift transition">
+              <h5>Find your agency's number</h5>
+              <p className="text-sm mt-1">Open My Bookings to see who to call.</p>
+            </Link>
           </div>
-  
-          <label htmlFor="email-address" className="font-medium mt-4">Email Address</label>
-          <div className="flex items-center mt-2 mb-4 h-10 pl-3 border border-slate-200 bg-white rounded-full focus-within:ring-2 focus-within:ring-solid/40 transition-all overflow-hidden">
-              <img src={assets.mail} alt="" width={18} className='invert-50'/>
-              <input type="email" className="h-full px-2 w-full outline-none bg-transparent" placeholder="Enter your email address" required />
+          <img src={assets.keys} alt="Car keys being handed over" className="hidden lg:block mt-8 rounded-3xl w-full aspect-[16/9] object-cover" loading="lazy" />
+        </div>
+
+        <form onSubmit={onSubmit} className="card p-6 md:p-8 flex flex-col gap-5">
+          <h3>Send us a message</h3>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field id="name" label="Your name">
+              <input id="name" value={form.name} onChange={set('name')} className={inputClass} required minLength={2} maxLength={80} autoComplete="name" />
+            </Field>
+            <Field id="email" label="Email">
+              <input id="email" type="email" value={form.email} onChange={set('email')} className={inputClass} required maxLength={120} autoComplete="email" />
+            </Field>
           </div>
-  
-          <label htmlFor="message" className="font-medium mt-4">Message</label>
-          <textarea rows="4" className="w-full mt-2 p-2 border border-slate-200 bg-white rounded-lg resize-none outline-none focus:ring-2 focus-within:ring-solid/40 transition-all" placeholder="Enter your message" required></textarea>
-          
-          <button type="submit" className="flexCenter gap-1 mt-5 btn-solid w-full !font-bold">
-              Submit Form
-              <img src={assets.right} alt="" className='invert' />
+          <Field id="topic" label="Topic">
+            <select id="topic" value={form.topic} onChange={set('topic')} className={inputClass}>
+              {TOPICS.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </Field>
+          <Field id="message" label="Message">
+            <textarea id="message" rows={6} value={form.message} onChange={set('message')} required minLength={10} maxLength={2000}
+              className="p-4 rounded-xl border border-slate-200 bg-white outline-none focus:border-solid focus:ring-4 focus:ring-solid/10 transition text-sm resize-none"
+              placeholder="Include your booking ID if it's about a booking." />
+          </Field>
+          {/* Honeypot: hidden from people, filled by bots */}
+          <input type="text" name="website" value={form.website} onChange={set('website')} tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+          <button type="submit" disabled={sending} className="btn-solid !rounded-xl disabled:opacity-60">
+            {sending ? 'Sending…' : 'Send message'}
           </button>
+        </form>
       </div>
-     </form>
-     </div>
     </div>
   )
 }
