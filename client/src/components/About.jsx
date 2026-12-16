@@ -1,80 +1,50 @@
 import React from 'react'
-import Title from './Title'
-import {assets} from "../assets/data"
+import { assets } from "../assets/data"
 
-const features = [
+const points = [
   {
-    title: "Wide Vehicle Selection",
-    text: "Choose from hatchbacks to luxury sedans, regularly maintained and verified, giving you reliable performance and the perfect car for every trip.",
-    bg: "bg-primaryOne",
-    dot: "bg-solid",
+    title: "Check dates before you commit",
+    text: "Pick your dates on the car's page. We check them against every booking for that car, so two people can never book the same car for the same days.",
   },
   {
-    title: "Quick Service",
-    text: "Book in seconds with instant confirmations and flexible pickup options, so you get on the road fast without waiting or hassles.",
-    bg: "bg-primaryTwo",
-    dot: "bg-accent",
+    title: "Pay the way you like",
+    text: "Pay online through Razorpay (UPI, cards, net banking) or choose to pay the agency when you pick up the car.",
   },
   {
-    title: "Transparent Pricing",
-    text: "Upfront rates with no hidden fees, clear breakdowns for insurance and extras, so pricing stays predictable before booking.",
-    bg: "bg-primaryThree",
-    dot: "bg-green-500",
+    title: "Talk to the agency directly",
+    text: "Every car shows the agency's phone number and email, so you can ask about the car, documents or delivery before you go.",
   },
   {
-    title: "24/7 Support",
-    text: "Around the clock support via chat and phone, helping with changes, extensions, or roadside assistance anytime you need.",
-    bg: "bg-primary",
-    dot: "bg-black",
+    title: "Cancel unpaid bookings yourself",
+    text: "Plans changed? Cancel an unpaid booking from My Bookings in one tap and the dates open up for others.",
   },
 ]
 
 const About = () => {
   return (
-    <section className='max-padd-container py-16 xl:py-22 !pt-28'>
-        {/* CONTAINER */}
-        <div className='flex items-center flex-col lg:flex-row gap-14'>
-            {/* INFO - LEFT SIDE */}
-            <div className='flex-[5]'>
-                    <Title
-                    title1={"Your Trusted Car Rental Partner"}
-                    title2={"Helping You Every Step of the Way"}
-                    paraStyles={"hidden"}
-                    />
-                    <p className='mb-10 mt-5 text-base'>Find reliable cars with transparent pricing, verified inspections, flexible pickup and delivery options, and 24/7 customer support for a smooth rental or buying experience.</p>
-                    <div className='grid gap-5 md:grid-cols-2'>
-                        {features.map((item)=>(
-                          <div key={item.title} className={`p-5 rounded-2xl ${item.bg} ring-1 ring-slate-900/5 transition hover:-translate-y-0.5`}>
-                              <div className='flex items-center gap-2'>
-                                <span className={`h-2.5 w-2.5 rounded-full ${item.dot}`} />
-                                <h5>{item.title}</h5>
-                              </div>
-                              <p className='text-sm mt-2'>{item.text}</p>
-                          </div>
-                        ))}
-                    </div>
-            </div>
-            {/* IMAGE - RIGHT SIDE */}
-            <div className='flex-[4] flex gap-5 lg:gap-7'>
-                <div className='relative flex-1 mb-10'>
-                    <img src={assets.about1} alt="aboutImg" className='rounded-3xl w-full aspect-[4/5] object-cover shadow-soft' />
-                    <div className='absolute -bottom-6 left-4 right-4 card p-3 flex items-center gap-3'>
-                      <div className='h-10 w-10 rounded-full bg-solid flexCenter text-white font-bold'>✓</div>
-                      <div>
-                        <h5 className='text-sm'>200-point inspection</h5>
-                        <p className='text-xs'>On every listed car</p>
-                      </div>
-                    </div>
-                </div>
-                <div className='relative flex-1 mt-10'>
-                    <img src={assets.about2} alt="aboutImg" className='rounded-3xl w-full aspect-[4/5] object-cover shadow-soft' />
-                    <div className='absolute top-4 right-4 bg-accent text-white text-xs font-bold px-3 py-1.5 rounded-full shadow'>
-                      Visit our hubs
-                    </div>
-                </div>
-            </div>
+    <section className='max-padd-container py-16 xl:py-24'>
+      <div className='grid lg:grid-cols-2 gap-12 items-center'>
+        <div className='grid grid-cols-2 gap-4 order-2 lg:order-1'>
+          <img src={assets.roadTrip} alt="Friends loading bags into a car for a road trip" className='rounded-3xl w-full aspect-[4/5] object-cover' loading='lazy' />
+          <img src={assets.keys} alt="Car keys being handed over" className='rounded-3xl w-full aspect-[4/5] object-cover mt-10' loading='lazy' />
         </div>
-
+        <div className='order-1 lg:order-2'>
+          <span className='eyebrow'>Why book here</span>
+          <h2 className='mt-2'>Simple rules, no surprises</h2>
+          <p className='mt-3 text-base max-w-xl'>Rentroo is a marketplace: local agencies list their own cars and set their own prices. Here's what you can count on with every booking.</p>
+          <div className='grid gap-5 sm:grid-cols-2 mt-8'>
+            {points.map((item, i) => (
+              <div key={item.title} className='flex gap-3'>
+                <span className='h-8 w-8 shrink-0 rounded-full bg-primaryOne text-solid text-sm font-bold flexCenter'>{i + 1}</span>
+                <div>
+                  <h5>{item.title}</h5>
+                  <p className='text-sm mt-1'>{item.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

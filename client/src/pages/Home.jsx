@@ -1,22 +1,18 @@
 import React from 'react'
 import Hero from '../components/Hero'
-import About from '../components/About'
 import FeaturedCars from '../components/FeaturedCars'
+import HowItWorks from '../components/HowItWorks'
+import About from '../components/About'
 import Banner from '../components/Banner'
-import Testimonial from '../components/Testimonial'
-import TopPicks from '../components/TopPicks'
 
-const Home = () => {
-  return (
-    <>
-      <Hero />
-      <About />
-      <TopPicks />
-      <FeaturedCars />
-      <Banner />
-      <Testimonial />
-    </>
-  )
-}
+const Home = () => (
+  <>
+    <Hero />
+    <FeaturedCars />
+    <HowItWorks />
+    <About />
+    <Banner />
+  </>
+)
 
 export default Home

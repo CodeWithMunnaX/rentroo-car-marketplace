@@ -8,6 +8,7 @@ import User from "../models/User.js"
 import Agency from "../models/Agency.js"
 import Car from "../models/Car.js"
 import Booking from "../models/Booking.js"
+import Message from "../models/Message.js"
 
 // Fake sign-in: the x-test-user header plays the role of a Clerk session
 const testAuth = (req, res, next) => {
@@ -273,5 +274,15 @@ describe("users and webhooks", () => {
             .send(JSON.stringify({ type: "user.deleted", data: { id: "user_customer" } }))
         assert.equal(res.status, 400)
         assert.ok(await User.findById("user_customer"))
+    })
+})
+
+describe("contact form", () => {
+    test("stores a valid message and rejects bad input", async () => {
+        const bad = await request(app).post("/api/contact").send({ name: "A", email: "x", topic: "Spam", message: "hi" })
+        assert.equal(bad.status, 400)
+        const ok = await request(app).post("/api/contact").send({ name: "Neha", email: "neha@example.com", topic: "Booking help", message: "Can I pick the car up at 7 am?" })
+        assert.equal(ok.status, 201)
+        assert.equal(await Message.countDocuments(), 1)
     })
 })

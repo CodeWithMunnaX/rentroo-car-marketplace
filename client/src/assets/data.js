@@ -32,6 +32,7 @@ import user1 from './user1.png'
 import user2 from './user2.png'
 import user3 from './user3.png'
 import uploadIcon from "./upload_icon.png"
+import favicon from "./favicon.svg"
 // Hero & section images
 import heroCar from "./media/hero-sedan.webp"
 import teamDesk from "./media/team-desk.webp"
@@ -105,7 +106,17 @@ export const assets = {
     bannerCar: jeepCompass,
     agencyReg: findYourDrive,
     contact: storefront,
-    uploadIcon
+    uploadIcon,
+    favicon,
+    // TEMP until licensed photos land
+    hero: yardWide,
+    roadTrip: discover,
+    keys: teamDesk,
+    cityDrive: yardWide,
+    highway: yardWide,
+    carInterior: lounge,
+    parkingRow: yardRow,
+    agencyDesk: findYourDrive,
 }
 
 export const cities = [

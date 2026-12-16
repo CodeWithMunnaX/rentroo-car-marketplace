@@ -18,10 +18,7 @@ import { useAppContext } from './context/AppContext'
 import AgencyReg from './components/AgencyReg'
 import Processing from './pages/Processing'
 import AboutPage from './pages/AboutPage'
-import Careers from './pages/Careers'
-import Press from './pages/Press'
 import Partners from './pages/Partners'
-import Testimonials from './pages/Testimonials'
 import HelpCenter from './pages/HelpCenter'
 import InfoPage from './pages/InfoPage'
 import Sitemap from './pages/Sitemap'
@@ -53,10 +50,7 @@ const App = () => {
         <Route path='/processing/:nextUrl' element={<Processing />} />
         {/* Company */}
         <Route path='/about' element={<AboutPage />} />
-        <Route path='/careers' element={<Careers />} />
-        <Route path='/press' element={<Press />} />
         <Route path='/partners' element={<Partners />} />
-        <Route path='/testimonials' element={<Testimonials />} />
         {/* Support & legal */}
         <Route path='/help' element={<HelpCenter />} />
         <Route path='/safety' element={<InfoPage page="safety" />} />

@@ -90,12 +90,11 @@ const HelpCenter = () => {
 
           <aside className="card p-6 lg:sticky lg:top-24 bg-gradient-to-br from-solidDark to-solid !ring-0">
             <h4 className="!text-white">Still need help?</h4>
-            <p className="!text-white/80 mt-2 text-sm">Our support team is available 24/7 by phone and email.</p>
-            <div className="mt-5 flex flex-col gap-3 text-sm text-white font-semibold">
-              <span className="flex items-center gap-2"><img src={assets.phone} alt="" width={16} className="invert" /> +91 98765 43210</span>
-              <span className="flex items-center gap-2"><img src={assets.mail} alt="" width={16} className="invert" /> support@rentroo.com</span>
+            <p className="!text-white/80 mt-2 text-sm">For a booking you already made, call the agency: their number is in My Bookings. For anything else, send us a message.</p>
+            <div className="flex flex-wrap gap-2 mt-6">
+              <Link to="/my-bookings" className="btn-white">My Bookings</Link>
+              <Link to="/contact" className="btn-outline !text-white !border-white/30 hover:!bg-white/10">Contact</Link>
             </div>
-            <Link to="/contact" className="btn-white inline-block mt-6">Contact us</Link>
           </aside>
         </div>
       </section>

@@ -1,173 +1,175 @@
-import React, {useState, useMemo} from 'react'
-import {useSearchParams} from "react-router-dom"
+import React, { useMemo, useState } from 'react'
+import { useSearchParams } from "react-router-dom"
 import Item from "../components/Item"
 import { useAppContext } from '../context/AppContext'
 
+const PAGE_SIZE = 9
+
+const RENT_RANGES = [
+  { label: "Under ₹1,500 / day", min: 0, max: 1499 },
+  { label: "₹1,500 – ₹2,500 / day", min: 1500, max: 2500 },
+  { label: "₹2,500 – ₹5,000 / day", min: 2501, max: 5000 },
+  { label: "Above ₹5,000 / day", min: 5001, max: Infinity },
+]
+const SALE_RANGES = [
+  { label: "Under ₹5 lakh", min: 0, max: 499999 },
+  { label: "₹5 – 10 lakh", min: 500000, max: 1000000 },
+  { label: "₹10 – 20 lakh", min: 1000001, max: 2000000 },
+  { label: "Above ₹20 lakh", min: 2000001, max: Infinity },
+]
+
+const toggle = (list, value) => list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
+
+const FilterGroup = ({ title, options, selected, onChange }) => (
+  <fieldset className='p-4 bg-primary rounded-xl'>
+    <legend className='sr-only'>{title}</legend>
+    <h5 className='mb-3'>{title}</h5>
+    {options.map(({ value, label, count }) => (
+      <label key={value} className="flex items-center gap-2 text-sm font-semibold text-gray-50 mb-1.5 cursor-pointer hover:text-solid">
+        <input type="checkbox" className="accent-solid" checked={selected.includes(value)} onChange={() => onChange(value)} />
+        <span className='flex-1'>{label}</span>
+        {count !== undefined && <span className='text-xs text-gray-50'>{count}</span>}
+      </label>
+    ))}
+  </fieldset>
+)
 
 const Listing = () => {
-  const {cars, searchQuery, currency} = useAppContext()
-  const [selectedFilters, setSelectedFilters] = useState({
-    bodyType: [],
-    priceRange: []
-  })
-  const [selectedSort, setSelectedSort] = useState("")
-  const [currPage, setCurrPage] = useState(1)
-  const itemsPerPage = 6
-  const [searchParams] = useSearchParams()
-  const heroDestination = (searchParams.get("destination") || "").toLowerCase().trim()
-  
-  const sortOptions = ["Relevant", "Low to High", "High to Low"];
+  const { cars, carsLoading, searchQuery, setSearchQuery } = useAppContext()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const destination = (searchParams.get("destination") || "").trim()
+  const mode = searchParams.get("mode") === "buy" ? "buy" : "rent"
 
-  const bodyType = [
-    "SUV",
-    "MUV",
-    "Hatchback",
-    "Sedan",
-    "Coupe",
-    "Convertible",
-    "Van",
-  ];
+  const [bodyTypes, setBodyTypes] = useState([])
+  const [cities, setCities] = useState([])
+  const [fuels, setFuels] = useState([])
+  const [priceRanges, setPriceRanges] = useState([])
+  const [sort, setSort] = useState("newest")
+  const [page, setPage] = useState(1)
 
-  const priceRange = [
-    "0 to 500000",
-    "500000 to 1000000",
-    "1000000 to 2000000",
-    "2000000 to 10000000",
-  ];
+  const priceOf = (car) => mode === "rent" ? car.price?.rent : car.price?.sale
+  const ranges = mode === "rent" ? RENT_RANGES : SALE_RANGES
+  const inMode = useMemo(() => cars.filter((c) => priceOf(c)), [cars, mode]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // const Toggle Filter checkboxes
-  const handleFilterChange = (checked, value, type)=>{
-    setSelectedFilters((prev)=>{
-      const updated = {...prev}
-      if(checked){
-        updated[type].push(value)
-      }else{
-        updated[type] = updated[type].filter(v => v !== value)
-      }
-      return updated
-    })
-  }
+  const countBy = (key) => inMode.reduce((acc, c) => ({ ...acc, [key(c)]: (acc[key(c)] || 0) + 1 }), {})
+  const cityCounts = countBy((c) => c.city)
+  const typeCounts = countBy((c) => c.bodyType)
+  const fuelCounts = countBy((c) => c.specs.fuelType)
+  const asOptions = (counts) => Object.keys(counts).sort().map((value) => ({ value, label: value, count: counts[value] }))
 
-  // Sorting Function
-  const sortCars = (a,b)=>{
-    if(selectedSort == "Low to High") return a.price.sale - b.price.sale;
-    if(selectedSort == "High to Low") return b.price.sale - a.price.sale;
-    return 0
-  }
-
-  // Price Filter
-  const matchesPrice = (car)=>{
-    if(selectedFilters.priceRange.length === 0) return true;
-    return selectedFilters.priceRange.some((range)=>{
-      const [min, max] = range.split(" to ").map(Number);
-      return car.price.sale >= min && car.price.sale <= max
-    })
-  }
-
-  // Type Filter
-  const matchesType = (car)=>{
-    if(selectedFilters.bodyType.length === 0) return true
-    return selectedFilters.bodyType.includes(car.bodyType)
-  }
-
-  // Search Filter using header's searchQuery
-  const matchesSearch = (car)=>{
-    if(!searchQuery) return true;
-    return(
-      car.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      car.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      car.country.toLowerCase().includes(searchQuery.toLowerCase())
+  const filtered = useMemo(() => {
+    const q = (searchQuery || "").toLowerCase().trim()
+    const dest = destination.toLowerCase()
+    const list = inMode.filter((car) =>
+      (!dest || car.city.toLowerCase().includes(dest)) &&
+      (cities.length === 0 || cities.includes(car.city)) &&
+      (bodyTypes.length === 0 || bodyTypes.includes(car.bodyType)) &&
+      (fuels.length === 0 || fuels.includes(car.specs.fuelType)) &&
+      (priceRanges.length === 0 || priceRanges.some((i) => priceOf(car) >= ranges[i].min && priceOf(car) <= ranges[i].max)) &&
+      (!q || [car.title, car.city, car.bodyType, car.agency?.name].some((v) => (v || "").toLowerCase().includes(q)))
     )
+    if (sort === "low") list.sort((a, b) => priceOf(a) - priceOf(b))
+    if (sort === "high") list.sort((a, b) => priceOf(b) - priceOf(a))
+    return list
+  }, [inMode, destination, cities, bodyTypes, fuels, priceRanges, sort, searchQuery]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const current = Math.min(page, totalPages)
+  const shown = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+  const hasFilters = destination || cities.length || bodyTypes.length || fuels.length || priceRanges.length || searchQuery
+
+  const change = (setter) => (value) => { setter((prev) => toggle(prev, value)); setPage(1) }
+  const setMode = (next) => {
+    const params = new URLSearchParams(searchParams)
+    if (next === "buy") params.set("mode", "buy")
+    else params.delete("mode")
+    setSearchParams(params)
+    setPriceRanges([])
+    setPage(1)
   }
-
-  // Hero Destination Filter (from Hero form -> /listing?destination=....)
-  const matchesHeroDestination = (car)=>{
-    if(!heroDestination) return true;
-    return (car.city || "").toLowerCase().includes(heroDestination)
+  const clearAll = () => {
+    setCities([]); setBodyTypes([]); setFuels([]); setPriceRanges([]); setSearchQuery(""); setPage(1)
+    const params = new URLSearchParams(searchParams)
+    params.delete("destination")
+    setSearchParams(params)
   }
-
-  // Filtered & Sorted cars
-  const filteredCars = useMemo(()=>{
-    return cars.filter((c)=> 
-      matchesType(c) &&
-      matchesPrice(c) &&
-      matchesSearch(c) &&
-      matchesHeroDestination(c)
-    ).sort(sortCars)
-  }, [cars, selectedFilters, selectedSort, searchQuery, heroDestination])
-
-  // Handle Pagination Logic 
-  const getPaginatedCars = ()=> {
-    const startIndex = (currPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage
-    return filteredCars.slice(startIndex, endIndex)
-  }
-
-  const totalPages = Math.ceil(filteredCars.length / itemsPerPage)
 
   return (
     <div className='bg-primary'>
-      <div className='max-padd-container !px-0 mt-18 pb-16'>
-        {/* CONTAINER */}
-        <div className='flex flex-col sm:flex-row gap-6'>
-          {/* FILTERS - LEFT SIDE */}
-          <div className='min-w-72 card !rounded-l-none p-4 pl-6 lg:pl-12 my-4 sm:sticky sm:top-20 self-start'>
-            {/* Sort by Price */}
-            <div className='py-3'>
-              <h5 className='mb-3'>Sort By</h5>
-              <select value={selectedSort} onChange={(e)=>setSelectedSort(e.target.value)} className='bg-primary ring-1 ring-slate-900/10 outline-none text-gray-30 text-sm font-semibold text-gray-50 h-8 w-full rounded px-2'>
-                {sortOptions.map((sort, index)=>(
-                  <option key={index} value={sort}>{sort}</option>
-                ))}
-              </select>
-            </div>
-            {/* Car Type */}
-            <div className='p-5 mt-5 bg-primary rounded-xl'>
-              <h5 className='mb-4'>Car Type</h5>
-                {bodyType.map((type)=>(
-                  <label key={type} className={"flex gap-2 text-sm font-semibold text-gray-50 mb-1.5 cursor-pointer hover:text-solid"}>
-                    <input type="checkbox" className="accent-solid" checked={selectedFilters.bodyType.includes(type)} onChange={(e)=>handleFilterChange(e.target.checked, type, "bodyType")} />
-                    {type}
-                  </label>
-                ))}
-            </div>
-            {/* Price Range */}
-            <div className='p-5 mt-5 bg-primary rounded-xl' >
-              <h5 className='mb-4'>Price Range</h5>
-                {priceRange.map((price)=>(
-                  <label key={price} className={"flex gap-2 text-sm font-semibold text-gray-50 mb-1.5 cursor-pointer hover:text-solid"}>
-                    <input type="checkbox" className="accent-solid" checked={selectedFilters.priceRange.includes(price)} onChange={(e)=>handleFilterChange(e.target.checked, price, "priceRange")}/>
-                    {price.split(" to ").map((n)=> currency + Number(n).toLocaleString('en-IN')).join(" – ")}
-                  </label>
-                ))}
-            </div>
+      <div className='max-padd-container pt-24 pb-16'>
+        <div className='flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6'>
+          <div>
+            <span className='eyebrow'>{mode === "rent" ? "Self-drive rentals" : "Cars for sale"}</span>
+            <h2 className='mt-1'>
+              {destination ? `Cars in ${destination}` : mode === "rent" ? "Rent a car" : "Buy a car"}
+            </h2>
+            <p className='mt-1'>{carsLoading ? "Loading cars…" : `${filtered.length} car${filtered.length === 1 ? "" : "s"} match`}</p>
           </div>
-          {/* FILTERED CARS - RIGHT SIDE */}
-          <div className='flex-1 max-sm:px-6 sm:pr-10 card !rounded-r-none p-4 my-4'>
-            <div className='grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8'>
-              {getPaginatedCars().length > 0 ? (
-                getPaginatedCars().map((car)=>(
-                  <Item key={car._id} car={car}/>
-                ))
-              ) : (
-                <p className="capitalize">No Cars found for selected filters.</p>
-              )}
-            </div>
-            {/* PAGINATION */}
-            <div className='flexCenter flex flex-wrap mt-14 mb-10 gap-3'>
-              <button disabled={currPage === 1} onClick={()=>setCurrPage(prev=>prev-1)} className={`btn-solid !py-1 !px-3 ${
-                currPage === 1 && "opacity-50 cursor-not-allowed"
-              }`}>Previous</button>
-              {Array.from({length: totalPages}, (_ , index)=>(
-                <button key={index + 1} onClick={()=>setCurrPage(index + 1)} className={`btn-outline h-8 w-8 p-0 flexCenter ${
-                currPage === index + 1 && "btn-light"
-              }`}>{index + 1}</button>
+          <div className='flex items-center gap-3'>
+            <div className='flex rounded-full bg-white ring-1 ring-slate-900/10 p-1' role="tablist">
+              {["rent", "buy"].map((m) => (
+                <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
+                  className={`px-4 py-1.5 rounded-full text-sm font-semibold capitalize cursor-pointer transition ${mode === m ? "bg-solid text-white" : "text-textColor hover:text-solid"}`}>
+                  {m}
+                </button>
               ))}
-              <button disabled={currPage === totalPages} onClick={()=>setCurrPage(prev=>prev+1)} className={`btn-solid !py-1 !px-3 ${
-                currPage === totalPages && "opacity-50 cursor-not-allowed"
-              }`}>Next</button>
             </div>
+            <label className='sr-only' htmlFor='sort'>Sort</label>
+            <select id='sort' value={sort} onChange={(e) => setSort(e.target.value)} className='bg-white ring-1 ring-slate-900/10 outline-none text-sm font-semibold h-9 rounded-full px-3'>
+              <option value="newest">Newest first</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+            </select>
           </div>
+        </div>
+
+        <div className='flex flex-col lg:flex-row gap-6'>
+          <aside className='lg:w-64 shrink-0 card p-4 flex flex-col gap-4 self-start lg:sticky lg:top-20'>
+            <div className='flexBetween'>
+              <h4>Filters</h4>
+              {hasFilters ? <button onClick={clearAll} className='text-xs font-semibold text-solid cursor-pointer'>Clear all</button> : null}
+            </div>
+            <FilterGroup title="City" options={asOptions(cityCounts)} selected={cities} onChange={change(setCities)} />
+            <FilterGroup title="Car type" options={asOptions(typeCounts)} selected={bodyTypes} onChange={change(setBodyTypes)} />
+            <FilterGroup title="Fuel" options={asOptions(fuelCounts)} selected={fuels} onChange={change(setFuels)} />
+            <FilterGroup
+              title={mode === "rent" ? "Daily rent" : "Price"}
+              options={ranges.map((r, i) => ({ value: i, label: r.label }))}
+              selected={priceRanges}
+              onChange={change(setPriceRanges)}
+            />
+          </aside>
+
+          <section className='flex-1'>
+            {carsLoading ? (
+              <div className='grid sm:grid-cols-2 xl:grid-cols-3 gap-6'>
+                {Array.from({ length: 6 }).map((_, i) => <div key={i} className='card h-80 animate-pulse' />)}
+              </div>
+            ) : shown.length > 0 ? (
+              <div className='grid sm:grid-cols-2 xl:grid-cols-3 gap-6'>
+                {shown.map((car) => <Item key={car._id} car={car} />)}
+              </div>
+            ) : (
+              <div className='card p-10 text-center'>
+                <h4>No cars match these filters</h4>
+                <p className='mt-1'>Try another city or remove a filter.</p>
+                <button onClick={clearAll} className='btn-solid mt-5'>Clear filters</button>
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <nav className='flexCenter flex-wrap mt-10 gap-2' aria-label="Pages">
+                <button disabled={current === 1} onClick={() => setPage(current - 1)} className='btn-outline !py-1 !px-3 disabled:opacity-40'>Previous</button>
+                {Array.from({ length: totalPages }, (_, i) => (
+                  <button key={i} onClick={() => setPage(i + 1)} aria-current={current === i + 1 ? "page" : undefined}
+                    className={`h-8 w-8 rounded-full text-sm font-semibold cursor-pointer ${current === i + 1 ? "bg-solid text-white" : "bg-white ring-1 ring-slate-900/10"}`}>
+                    {i + 1}
+                  </button>
+                ))}
+                <button disabled={current === totalPages} onClick={() => setPage(current + 1)} className='btn-outline !py-1 !px-3 disabled:opacity-40'>Next</button>
+              </nav>
+            )}
+          </section>
         </div>
       </div>
     </div>

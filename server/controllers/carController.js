@@ -4,8 +4,8 @@ import Car from "../models/Car.js";
 import { HttpError } from "../middleware/errors.js";
 import { number, objectId, oneOf, text } from "../utils/validate.js";
 
-export const BODY_TYPES = ["Hatchback", "Sedan", "SUV", "MUV", "Coupe", "Convertible", "Pickup", "Van"]
-export const TRANSMISSIONS = ["Manual", "Automatic"]
+export const BODY_TYPES = ["Hatchback", "Sedan", "SUV", "MUV", "Coupe", "Convertible", "Grand Tourer", "Pickup", "Van"]
+export const TRANSMISSIONS = ["Manual", "Automatic", "CVT", "Dual-clutch"]
 export const FUEL_TYPES = ["Petrol", "Diesel", "CNG", "Electric", "Hybrid"]
 
 // Public data only: agency name/city/contact, never the owner's account details

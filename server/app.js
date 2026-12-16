@@ -8,6 +8,7 @@ import userRouter from "./routes/userRoute.js"
 import agencyRouter from "./routes/agencyRoute.js"
 import carRouter from "./routes/carRoute.js"
 import bookingRouter from "./routes/bookingRoute.js"
+import contactRouter from "./routes/contactRoute.js"
 import { errorHandler, notFound } from "./middleware/errors.js"
 
 // Comma-separated list in CLIENT_URL, e.g. "https://rentroo.codewithmunnax.com,http://localhost:5173"
@@ -47,6 +48,7 @@ export const createApp = ({ auth = clerkMiddleware() } = {}) => {
     app.use("/api/agencies", agencyRouter)
     app.use("/api/cars", carRouter)
     app.use("/api/bookings", bookingRouter)
+    app.use("/api/contact", contactRouter)
 
     // Health check used by Render
     app.get("/", (req, res) => res.json({ success: true, message: "Rentroo API is running" }))

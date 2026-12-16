@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { assets } from "../../assets/data";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { UserButton, useUser } from "@clerk/clerk-react";
