@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 
 const bookingSchema = mongoose.Schema({
-    user:{type:String, required:true},
+    user:{type:String, ref:"User", required:true},
     car:{type:String, ref:"Car", required:true},
     agency:{type:String, ref:"Agency", required:true},
     pickUpDate:{type:Date, required:true},
@@ -13,6 +13,10 @@ const bookingSchema = mongoose.Schema({
     razorpayOrderId:{type:String},
     razorpayPaymentId:{type:String},
 }, {timestamps: true})
+
+bookingSchema.index({ car: 1, pickUpDate: 1, dropOffDate: 1 })
+bookingSchema.index({ user: 1, createdAt: -1 })
+bookingSchema.index({ agency: 1, createdAt: -1 })
 
 const Booking = mongoose.model("Booking", bookingSchema)
 

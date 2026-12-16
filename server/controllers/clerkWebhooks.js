@@ -1,63 +1,45 @@
-import User from "../models/User.js";
 import { Webhook } from "svix";
+import User from "../models/User.js";
 
-const clerkWebhooks = async (req,res)=>{
-    try {
-        // Creating a Svix instance
-        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
-        // Get Headers
-        const headers = {
-            "svix-id": req.headers["svix-id"],
-            "svix-timestamp":req.headers["svix-timestamp"],
-            "svix-signature":req.headers["svix-signature"],
-        }
-
-        // Verifying Headers
-        await whook.verify(JSON.stringify(req.body), headers)
-
-        // Getting Data from request body
-        const {data, type} = req.body
-
-        // switch Cases for different Events
-        switch (type) {
-            case "user.created": {
-                const userData = {
-                    _id: data.id,
-                    email: data.email_addresses[0].email_address,
-                    username: data.first_name + " " + data.last_name,
-                    image: data.image_url,
-                };
-                await User.create(userData)
-                break;
-            }
-            
-            case "user.updated": {
-                const userData = {
-                    _id: data.id,
-                    email: data.email_addresses[0].email_address,
-                    username: data.first_name + " " + data.last_name,
-                    image: data.image_url,
-                };
-                await User.findByIdAndUpdate(data.id, userData)
-                break;
-            }
-
-            case "user.deleted": {
-                await User.findByIdAndDelete(data.id)
-                break;
-            }
-        
-            default:
-                break;
-        }
-
-        res.json({success:true, message:"Webhook Received"})
-        
-    } catch (error) {
-        console.log(error.message)
-        res.json({success:false, message:error.message})
-        
+const toUser = (data) => {
+    const email = data.email_addresses?.find((e) => e.id === data.primary_email_address_id)?.email_address
+        || data.email_addresses?.[0]?.email_address || ""
+    const name = [data.first_name, data.last_name].filter(Boolean).join(" ")
+    return {
+        _id: data.id,
+        email,
+        username: name || data.username || email.split("@")[0] || "User",
+        image: data.image_url || "",
     }
+}
+
+// Keeps our users collection in sync with Clerk [POST "/api/clerk"]
+const clerkWebhooks = async (req, res) => {
+    const payload = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : JSON.stringify(req.body ?? {})
+    let event
+    try {
+        event = new Webhook(process.env.CLERK_WEBHOOK_SECRET).verify(payload, {
+            "svix-id": req.headers["svix-id"],
+            "svix-timestamp": req.headers["svix-timestamp"],
+            "svix-signature": req.headers["svix-signature"],
+        })
+    } catch {
+        return res.status(400).json({ success: false, message: "Invalid webhook signature" })
+    }
+
+    const { data, type } = event
+    switch (type) {
+        case "user.created":
+        case "user.updated":
+            await User.findByIdAndUpdate(data.id, toUser(data), { upsert: true, setDefaultsOnInsert: true })
+            break
+        case "user.deleted":
+            await User.findByIdAndDelete(data.id)
+            break
+        default:
+            break
+    }
+    res.json({ success: true, message: "Webhook received" })
 }
 
 export default clerkWebhooks

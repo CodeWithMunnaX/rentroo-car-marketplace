@@ -12,11 +12,15 @@ services:
         value: "20"
       - key: CURRENCY
         value: "₹"
+      - key: CLIENT_URL
+        value: "https://rentroo.codewithmunnax.com,http://localhost:5173"
       - key: MONGO_URI
         sync: false
       - key: CLERK_PUBLISHABLE_KEY
         sync: false
       - key: CLERK_SECRET_KEY
+        sync: false
+      - key: CLERK_WEBHOOK_SECRET
         sync: false
       - key: CLDN_NAME
         sync: false
