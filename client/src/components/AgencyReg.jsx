@@ -42,7 +42,7 @@ const AgencyReg = () => {
       >
         {/* IMAGE - LEFT SIDE */}
         <img
-          src={assets.agencyReg}
+          src={assets.agencyDesk}
           alt="agencyRegImg"
           className="w-1/2 self-stretch object-cover rounded-l-xl hidden md:block"
         />

@@ -22,6 +22,7 @@ import Partners from './pages/Partners'
 import HelpCenter from './pages/HelpCenter'
 import InfoPage from './pages/InfoPage'
 import Sitemap from './pages/Sitemap'
+import Credits from './pages/Credits'
 import NotFound from './pages/NotFound'
 
 const App = () => {
@@ -59,6 +60,7 @@ const App = () => {
         <Route path='/privacy' element={<InfoPage page="privacy" />} />
         <Route path='/terms' element={<InfoPage page="terms" />} />
         <Route path='/sitemap' element={<Sitemap />} />
+        <Route path='/credits' element={<Credits />} />
         {/* Owner */}
         <Route path='/owner' element={<Sidebar />}>
           <Route index element={<Dashboard />} />

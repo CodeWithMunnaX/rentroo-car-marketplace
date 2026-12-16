@@ -10,7 +10,7 @@ const Sitemap = () => {
     { title: "Main", links: [["Home", "/"], ["Rent a car", "/listing"], ["Buy a car", "/listing?mode=buy"], ["Blog", "/blog"], ["Contact", "/contact"], ["My Bookings", "/my-bookings"]] },
     { title: "Company", links: [["About", "/about"], ["For agencies", "/partners"]] },
     { title: "Support", links: [["Help Center", "/help"], ["Safety Information", "/safety"], ["Cancellation Options", "/cancellation"], ["Accessibility", "/accessibility"]] },
-    { title: "Legal", links: [["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"], ["Sitemap", "/sitemap"]] },
+    { title: "Legal", links: [["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"], ["Sitemap", "/sitemap"], ["Photo credits", "/credits"]] },
     { title: "Blog posts", links: posts.map((p) => [p.title, `/blog/${p.slug}`]) },
     { title: "Cars", links: cars.map((c) => [c.title, `/listing/${c._id}`]) },
   ];

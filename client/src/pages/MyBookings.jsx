@@ -96,6 +96,11 @@ const MyBookings = () => {
         title2Styles={"text-4xl"}
         titleStyles={"mb-10"}
       />
+        {user && bookings.some((b) => !b.isPaid && b.status !== 'cancelled') && (
+          <p className='card px-5 py-3 mb-4 text-sm'>
+            Online payments on this demo use Razorpay <strong>test mode</strong>. Pay with the UPI ID <code className='font-semibold text-black'>success@razorpay</code> or a Razorpay test card. No real money is charged.
+          </p>
+        )}
         {!user && (
           <div className='card p-10 text-center'>
             <h4>Sign in to see your bookings</h4>

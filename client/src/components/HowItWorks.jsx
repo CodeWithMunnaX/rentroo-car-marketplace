@@ -32,9 +32,9 @@ const HowItWorks = () => (
         </div>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <img src={assets.cityDrive} alt="A car driving on a city street" className="col-span-2 rounded-3xl w-full aspect-[16/9] object-cover" loading="lazy" />
+        <img src={assets.cityDrive} alt="Traffic on a busy city road" className="col-span-2 rounded-3xl w-full aspect-[16/9] object-cover" loading="lazy" />
         <img src={assets.highway} alt="Highway at sunset" className="rounded-3xl w-full aspect-square object-cover" loading="lazy" />
-        <img src={assets.carInterior} alt="Inside a car, dashboard and steering wheel" className="rounded-3xl w-full aspect-square object-cover" loading="lazy" />
+        <img src={assets.carInterior} alt="Dashboard of a Kia Seltos" className="rounded-3xl w-full aspect-square object-cover" loading="lazy" />
       </div>
     </div>
   </section>

@@ -60,6 +60,7 @@ const Footer = () => {
             <li><Link to="/privacy" className="hover:text-solid">Privacy</Link></li>
             <li><Link to="/terms" className="hover:text-solid">Terms</Link></li>
             <li><Link to="/sitemap" className="hover:text-solid">Sitemap</Link></li>
+            <li><Link to="/credits" className="hover:text-solid">Photo credits</Link></li>
           </ul>
         </div>
       </div>

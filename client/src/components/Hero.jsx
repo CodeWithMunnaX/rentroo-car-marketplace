@@ -85,7 +85,7 @@ const Hero = () => {
         </div>
 
         <div className="relative">
-          <img src={assets.hero} alt="A hatchback parked on an open road" className="w-full aspect-[4/3] object-cover rounded-3xl shadow-lift" />
+          <img src={assets.hero} alt="A blue car on the Durgapur Expressway" className="w-full aspect-[4/3] object-cover rounded-3xl shadow-lift" />
           <div className="absolute -bottom-5 left-5 card px-4 py-3 flex items-center gap-3 max-w-[85%]">
             <div className="h-10 w-10 rounded-full bg-primaryThree text-green-700 flexCenter font-bold">₹</div>
             <div>
