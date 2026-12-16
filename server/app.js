@@ -12,7 +12,7 @@ import contactRouter from "./routes/contactRoute.js"
 import { errorHandler, notFound } from "./middleware/errors.js"
 
 // Comma-separated list in CLIENT_URL, e.g. "https://rentroo.codewithmunnax.com,http://localhost:5173"
-export const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+export const allowedOrigins = (process.env.CLIENT_URL || "https://rentroo.codewithmunnax.com,http://localhost:5173")
     .split(",")
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean)
