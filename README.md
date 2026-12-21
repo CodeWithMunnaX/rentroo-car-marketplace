@@ -77,6 +77,7 @@ cd server
 cp .env.example .env        # fill in MONGO_URI and the Clerk keys
 npm install
 npm run seed                # 4 sample agencies, 12 cars (set SEED_IMAGE_BASE_URL=http://localhost:5173/cars for local photos)
+                            # the server also refreshes them on start when DEMO_DATA_VERSION goes up (DEMO_DATA=off to skip)
 npm run server              # http://localhost:4000
 
 # Web
