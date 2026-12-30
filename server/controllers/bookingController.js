@@ -4,6 +4,7 @@ import Booking from "../models/Booking.js";
 import Car from "../models/Car.js";
 import transporter from "../config/nodemailer.js";
 import { HttpError } from "../middleware/errors.js";
+import { oneAtATime } from "../utils/oneAtATime.js";
 import { bookingDates, objectId, oneOf } from "../utils/validate.js";
 
 const CURRENCY = process.env.CURRENCY || "₹"
@@ -48,19 +49,22 @@ export const bookingCreate = async (req, res) => {
     if (carData.agency?.owner === req.user._id) {
         throw new HttpError(400, "You can't book a car from your own agency")
     }
-    if (!(await isCarFree({ car: carData._id.toString(), ...dates }))) {
-        throw new HttpError(409, "This car is already booked for those dates")
-    }
 
     // Price always comes from the database, never from the browser
     const totalPrice = carData.price.rent * dates.days
-    const booking = await Booking.create({
-        user: req.user._id,
-        car: carData._id.toString(),
-        agency: carData.agency._id.toString(),
-        pickUpDate: dates.pickUpDate,
-        dropOffDate: dates.dropOffDate,
-        totalPrice,
+    // Two people can press "Book" in the same moment: check and save one request at a time per car
+    const booking = await oneAtATime(carData._id.toString(), async () => {
+        if (!(await isCarFree({ car: carData._id.toString(), ...dates }))) {
+            throw new HttpError(409, "This car is already booked for those dates")
+        }
+        return Booking.create({
+            user: req.user._id,
+            car: carData._id.toString(),
+            agency: carData.agency._id.toString(),
+            pickUpDate: dates.pickUpDate,
+            dropOffDate: dates.dropOffDate,
+            totalPrice,
+        })
     })
 
     // Email is best-effort: a missing SMTP setup must not fail the booking

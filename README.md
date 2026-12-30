@@ -38,7 +38,7 @@ Cars and agencies on the demo are sample data. Razorpay runs in **test mode**, s
 
 ## How the important parts work
 
-- **No double bookings.** A booking is refused with `409` if any booking for the same car that isn't cancelled overlaps the requested dates. Cancelled bookings free the dates.
+- **No double bookings.** A booking is refused with `409` if any booking for the same car that isn't cancelled overlaps the requested dates. Check and save run one request at a time per car (`utils/oneAtATime.js`), so two people who press "Book" in the same moment can't both get it. Cancelled bookings free the dates.
 - **Server-side prices.** The browser sends only the car and dates. The server reads the daily rent from the database and multiplies by the number of days (1 to 90).
 - **Payments.** The server creates a Razorpay order for the booking's amount and stores the order ID. On return, it checks the HMAC signature with a timing-safe compare and that the signed order is the one stored on that booking. Bookings whose browser closed before verifying are reconciled the next time My Bookings or the dashboard loads.
 - **Ownership checks.** Agency routes load the signed-in user's agency and only ever touch that agency's cars and bookings. Customers can only see and cancel their own bookings.
@@ -67,7 +67,27 @@ Cars and agencies on the demo are sample data. Razorpay runs in **test mode**, s
 | POST | `/api/contact` | anyone | Contact form |
 | POST | `/api/clerk` | Clerk | User sync webhook |
 
-## Run it locally
+## Try it in five minutes (no accounts, no keys)
+
+You need Node.js 20+ and a MongoDB on this computer (port 27017).
+
+```bash
+# terminal 1
+cd server
+npm install
+npm run practice            # http://localhost:4000
+
+# terminal 2
+cd client
+npm install
+npm run practice            # http://localhost:5173
+```
+
+Press **Login** and choose a sample user: *Asha Practice* (customer with five bookings) or *Patliputra Self Drive* (agency with a dashboard). Sample agencies, cars and bookings are added at the first start, in a separate database called `RentrooPractice`.
+
+Practice mode replaces the Clerk sign-in only on your own computer. It is off when `NODE_ENV=production`, on Render, or when a Clerk key is set, and it is never part of `npm run build`. Photo upload and online payment still need their own keys.
+
+## Run it locally with real sign-in
 
 You need Node.js 20+, a MongoDB (local Docker is fine) and a free Clerk application. Cloudinary and Razorpay test keys are needed only for adding cars and paying online.
 

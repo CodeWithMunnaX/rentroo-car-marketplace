@@ -9,6 +9,8 @@ import Agency from "../models/Agency.js"
 import Car from "../models/Car.js"
 import Booking from "../models/Booking.js"
 import Message from "../models/Message.js"
+import { ensurePracticeData, isPractice, practiceAuth } from "../practice/practice.js"
+import { refreshDemoData } from "../seed/demoData.js"
 
 // Fake sign-in: the x-test-user header plays the role of a Clerk session
 const testAuth = (req, res, next) => {
@@ -188,6 +190,12 @@ describe("bookings", () => {
         assert.equal(after.status, 201)
     })
 
+    test("of 8 bookings sent in the same moment only one is saved", async () => {
+        const all = await Promise.all(Array.from({ length: 8 }, () => book("user_customer", { car: car._id.toString(), pickUpDate: day(2), dropOffDate: day(4) })))
+        assert.deepEqual(all.map((r) => r.status).sort(), [201, 409, 409, 409, 409, 409, 409, 409])
+        assert.equal(await Booking.countDocuments(), 1)
+    })
+
     test("cancelled bookings free the dates again", async () => {
         const first = await book("user_customer", { car: car._id.toString(), pickUpDate: day(2), dropOffDate: day(4) })
         const cancel = await request(app).post(`/api/bookings/${first.body.id}/cancel`).set(as("user_customer"))
@@ -284,5 +292,26 @@ describe("contact form", () => {
         const ok = await request(app).post("/api/contact").send({ name: "Neha", email: "neha@example.com", topic: "Booking help", message: "Can I pick the car up at 7 am?" })
         assert.equal(ok.status, 201)
         assert.equal(await Message.countDocuments(), 1)
+    })
+})
+
+describe("practice mode", () => {
+    test("is off in production, on Render, and when a Clerk key is set", () => {
+        assert.equal(isPractice({ PRACTICE_LOGIN: "on" }), true)
+        assert.equal(isPractice({}), false)
+        assert.equal(isPractice({ PRACTICE_LOGIN: "on", NODE_ENV: "production" }), false)
+        assert.equal(isPractice({ PRACTICE_LOGIN: "on", RENDER: "true" }), false)
+        assert.equal(isPractice({ PRACTICE_LOGIN: "on", CLERK_SECRET_KEY: "sk_test_x" }), false)
+    })
+
+    test("only the sample users can sign in, and the sample bookings are added once", async () => {
+        await refreshDemoData({ imageBase: "http://localhost:5173/cars" })
+        assert.equal(await ensurePracticeData(), 5)
+        assert.equal(await ensurePracticeData(), 0)
+        const practiceApp = createApp({ auth: practiceAuth })
+        const get = (path, id) => request(practiceApp).get(path).set("Authorization", `Bearer practice:${id}`)
+        assert.equal((await get("/api/bookings/user", "user_practice_customer")).body.bookings.length, 5)
+        assert.equal((await get("/api/bookings/agency", "user_demo_patna")).body.dashboardData.totalBookings, 4)
+        assert.equal((await get("/api/bookings/user", "user_owner")).status, 401)
     })
 })
